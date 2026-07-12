@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraStay | Premium Hotel Booking Management System</title>
+  <meta name="description" content="Discover premium hotels and reserve rooms with ease.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="header-nav">
+    <a href="index.html" class="logo">
+      <span>✨</span> AuraStay
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="hotels.html">Hotels</a></li>
+      <li><a href="dashboard.html" class="nav-btn">Admin Dashboard</a></li>
+    </ul>
+  </header>
+
+  <!-- Hero & Search Widget -->
+  <main class="container">
+    <section class="hero">
+      <h1>Find Your Perfect Sanctuary</h1>
+      <p>Experience luxurious comfort, handpicked stays, and seamless bookings at the best price.</p>
+      
+      <form id="hero-search-form" class="search-widget">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="search-city" style="color: var(--text);">Where are you going?</label>
+          <input type="text" id="search-city" class="form-control" placeholder="Enter city (e.g. Bangalore)" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="check-in" style="color: var(--text);">Check-in</label>
+          <input type="date" id="check-in" class="form-control" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="check-out" style="color: var(--text);">Check-out</label>
+          <input type="date" id="check-out" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+    </section>
+
+    <!-- Featured Hotels -->
+    <section>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2>Featured Hotels</h2>
+        <a href="hotels.html" style="color: var(--primary); font-weight: 600;">View All Hotels &rarr;</a>
+      </div>
+      <div id="featured-hotels-list" class="grid">
+        <!-- Rendered dynamically from script.js -->
+        <div style="text-align: center; padding: 3rem; grid-column: 1 / -1; color: var(--text-muted);">
+          Loading featured properties...
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>✨ AuraStay</h3>
+        <p>A premium hotel booking experience. Find, reserve, and stay in comfort anywhere in the world.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <a href="index.html">Home</a>
+        <a href="hotels.html">Browse Hotels</a>
+        <a href="dashboard.html">Admin Dashboard</a>
+      </div>
+      <div class="footer-section">
+        <h3>Support</h3>
+        <p>Email: info@aurastay.com</p>
+        <p>Phone: +1 (555) 019-2834</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 AuraStay. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFeaturedHotels();
+
+      // Set default check-in date to tomorrow and check-out to day after
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dayAfter = new Date();
+      dayAfter.setDate(dayAfter.getDate() + 2);
+      
+      document.getElementById('check-in').value = tomorrow.toISOString().split('T')[0];
+      document.getElementById('check-out').value = dayAfter.toISOString().split('T')[0];
+
+      // Handle search form submission
+      document.getElementById('hero-search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const city = document.getElementById('search-city').value;
+        const checkIn = document.getElementById('check-in').value;
+        const checkOut = document.getElementById('check-out').value;
+        
+        // Save dates to session storage for booking page to read
+        sessionStorage.setItem('check_in', checkIn);
+        sessionStorage.setItem('check_out', checkOut);
+        
+        // Redirect to hotels page with city query
+        window.location.href = `hotels.html?city=${encodeURIComponent(city)}`;
+      });
+    });
+
+    async function loadFeaturedHotels() {
+      const container = document.getElementById('featured-hotels-list');
+      try {
+        const response = await fetch(`${API_BASE_URL}/hotels/`);
+        if (!response.ok) throw new Error('Failed to fetch hotels');
+        const hotels = await response.json();
+        
+        if (hotels.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 3rem; grid-column: 1 / -1; background: var(--card); border-radius: var(--radius-lg); border: 1px solid var(--border);">
+              <p style="font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem;">No Hotels Available</p>
+              <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Use the Admin Dashboard to add hotels and rooms to get started.</p>
+              <a href="dashboard.html" class="btn btn-primary">Go to Dashboard</a>
+            </div>
+          `;
+          return;
+        }
+
+        // Display up to 3 hotels
+        const featured = hotels.slice(0, 3);
+        container.innerHTML = featured.map(hotel => `
+          <div class="card">
+            <div class="card-img-placeholder"></div>
+            <div class="card-body">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                <h3 class="card-title">${escapeHTML(hotel.hotel_name)}</h3>
+                <div class="rating-badge">★ ${hotel.rating}</div>
+              </div>
+              <p class="card-meta">📍 ${escapeHTML(hotel.location)}, ${escapeHTML(hotel.city)}</p>
+              <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                Contact: ${escapeHTML(hotel.contact)} | Email: ${escapeHTML(hotel.email)}
+              </p>
+              <button onclick="viewRooms('${escapeHTML(hotel.hotel_name)}')" class="btn btn-primary" style="width: 100%;">
+                View Available Rooms
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 3rem; grid-column: 1 / -1; color: var(--danger);">
+            Error loading featured hotels: ${err.message}. Please verify the Django backend is running.
+          </div>
+        `;
+      }
+    }
+
+    function viewRooms(hotelName) {
+      window.location.href = `rooms.html?hotel=${encodeURIComponent(hotelName)}`;
+    }
+  </script>
+</body>
+</html>

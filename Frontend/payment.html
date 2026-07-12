@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Gateway | AuraStay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="header-nav">
+    <a href="index.html" class="logo">
+      <span>✨</span> AuraStay
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="hotels.html">Hotels</a></li>
+      <li><a href="dashboard.html" class="nav-btn">Admin Dashboard</a></li>
+    </ul>
+  </header>
+
+  <main class="container" style="max-width: 600px;">
+    <div style="margin-bottom: 2rem; text-align: center;">
+      <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem;">Secure Payment</h1>
+      <p style="color: var(--text-muted);">Please select a payment option to complete your reservation.</p>
+    </div>
+
+    <!-- Booking Summary Card -->
+    <div class="card" style="padding: 1.5rem; margin-bottom: 2rem;">
+      <h2 style="font-size: 1.2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Booking Details</h2>
+      <div id="booking-summary-details">
+        <!-- Rendered dynamically -->
+        <p style="color: var(--text-muted);">Loading pending booking details...</p>
+      </div>
+    </div>
+
+    <!-- Payment Form -->
+    <form id="payment-form" class="card" style="padding: 1.5rem; display: none;">
+      <h2 style="font-size: 1.2rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Select Payment Method</h2>
+      
+      <div class="form-group">
+        <label for="pay-method">Payment Method</label>
+        <select id="pay-method" class="form-control" required>
+          <option value="UPI">UPI (Google Pay, PhonePe, BHIM)</option>
+          <option value="Credit Card">Credit Card</option>
+          <option value="Debit Card">Debit Card</option>
+          <option value="Net Banking">Net Banking</option>
+          <option value="Cash">Cash (Pay at Hotel)</option>
+        </select>
+      </div>
+
+      <!-- UPI Details -->
+      <div id="upi-details" class="payment-method-fields">
+        <div class="form-group">
+          <label for="upi-id">UPI ID (e.g., username@okaxis)</label>
+          <input type="text" id="upi-id" class="form-control" placeholder="Enter UPI ID" required>
+        </div>
+      </div>
+
+      <!-- Card Details -->
+      <div id="card-details" class="payment-method-fields" style="display: none;">
+        <div class="form-group">
+          <label for="card-num">Card Number</label>
+          <input type="text" id="card-num" class="form-control" placeholder="1234 5678 9101 1121">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label for="card-expiry">Expiry Date</label>
+            <input type="text" id="card-expiry" class="form-control" placeholder="MM/YY">
+          </div>
+          <div class="form-group">
+            <label for="card-cvv">CVV</label>
+            <input type="password" id="card-cvv" class="form-control" placeholder="123">
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulator control to fail payments for testing -->
+      <div style="margin-top: 1.5rem; padding: 1rem; background-color: var(--background); border-radius: var(--radius-sm); margin-bottom: 1.5rem;">
+        <label style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; font-size: 0.9rem; cursor: pointer;">
+          <input type="checkbox" id="simulate-failure">
+          Simulate Payment Failure (Test Failed Status)
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+        Pay Total Amount
+      </button>
+    </form>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>✨ AuraStay</h3>
+        <p>A premium hotel booking experience. Find, reserve, and stay in comfort anywhere in the world.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <a href="index.html">Home</a>
+        <a href="hotels.html">Browse Hotels</a>
+        <a href="dashboard.html">Admin Dashboard</a>
+      </div>
+      <div class="footer-section">
+        <h3>Support</h3>
+        <p>Email: info@aurastay.com</p>
+        <p>Phone: +1 (555) 019-2834</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 AuraStay. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="script.js"></script>
+  <script>
+    let pendingBooking = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = sessionStorage.getItem('pending_booking');
+      if (data) {
+        pendingBooking = JSON.parse(data);
+        renderSummary();
+        document.getElementById('payment-form').style.display = 'block';
+      } else {
+        document.getElementById('booking-summary-details').innerHTML = `
+          <p style="color: var(--text-muted);">No booking pending payment. Please make a booking reservation first.</p>
+          <a href="hotels.html" class="btn btn-outline" style="margin-top: 1rem;">Find Hotels</a>
+        `;
+      }
+
+      // Handle payment method fields toggle
+      const payMethodSelect = document.getElementById('pay-method');
+      const upiFields = document.getElementById('upi-details');
+      const cardFields = document.getElementById('card-details');
+      const upiIdInput = document.getElementById('upi-id');
+      const cardNumInput = document.getElementById('card-num');
+
+      payMethodSelect.addEventListener('change', () => {
+        const val = payMethodSelect.value;
+        if (val === 'UPI') {
+          upiFields.style.display = 'block';
+          cardFields.style.display = 'none';
+          upiIdInput.required = true;
+          cardNumInput.required = false;
+        } else if (val === 'Credit Card' || val === 'Debit Card') {
+          upiFields.style.display = 'none';
+          cardFields.style.display = 'block';
+          upiIdInput.required = false;
+          cardNumInput.required = true;
+        } else {
+          upiFields.style.display = 'none';
+          cardFields.style.display = 'none';
+          upiIdInput.required = false;
+          cardNumInput.required = false;
+        }
+      });
+
+      document.getElementById('payment-form').addEventListener('submit', handlePaymentSubmit);
+    });
+
+    function renderSummary() {
+      const container = document.getElementById('booking-summary-details');
+      container.innerHTML = `
+        <div style="line-height: 1.8;">
+          <p><strong>Booking ID:</strong> #${pendingBooking.booking_id}</p>
+          <p><strong>Customer Name:</strong> ${escapeHTML(pendingBooking.customer_name)}</p>
+          <p><strong>Hotel:</strong> ${escapeHTML(pendingBooking.hotel_name)}</p>
+          <p><strong>Room Number:</strong> ${pendingBooking.room_number}</p>
+          <p><strong>Dates:</strong> ${pendingBooking.check_in} to ${pendingBooking.check_out}</p>
+          <p style="font-size: 1.25rem; font-weight: 700; border-top: 1px solid var(--border); padding-top: 0.5rem; margin-top: 0.5rem; display: flex; justify-content: space-between;">
+            <span>Amount Due:</span>
+            <span style="color: var(--primary);">₹${pendingBooking.total_amount}</span>
+          </p>
+        </div>
+      `;
+    }
+
+    async function handlePaymentSubmit(e) {
+      e.preventDefault();
+
+      const payMethod = document.getElementById('pay-method').value;
+      const simulateFailure = document.getElementById('simulate-failure').checked;
+      
+      const paymentStatus = simulateFailure ? 'Failed' : 'Success';
+      const bookingStatus = simulateFailure ? 'Cancelled' : 'Confirmed';
+
+      const paymentId = Math.floor(100000 + Math.random() * 900000);
+
+      try {
+        // Record payment
+        const payRes = await fetch(`${API_BASE_URL}/payments/add/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            payment_id: paymentId,
+            booking_id: pendingBooking.booking_id,
+            customer_name: pendingBooking.customer_name,
+            amount: pendingBooking.total_amount,
+            payment_method: payMethod,
+            payment_status: paymentStatus
+          })
+        });
+
+        if (!payRes.ok) {
+          const errData = await payRes.json();
+          throw new Error(errData.error || 'Failed to submit payment record');
+        }
+
+        // Update booking status
+        const bookingRes = await fetch(`${API_BASE_URL}/bookings/update/${pendingBooking.booking_id}/`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            booking_status: bookingStatus
+          })
+        });
+
+        if (!bookingRes.ok) {
+          const errData = await bookingRes.json();
+          throw new Error(errData.error || 'Failed to update booking status');
+        }
+
+        if (paymentStatus === 'Success') {
+          showToast('Payment successful! Your reservation is confirmed.', 'success');
+        } else {
+          showToast('Payment failed. Reservation cancelled.', 'error');
+        }
+
+        // Clean up session storage
+        sessionStorage.removeItem('pending_booking');
+        sessionStorage.removeItem('selected_room');
+
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 2000);
+
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

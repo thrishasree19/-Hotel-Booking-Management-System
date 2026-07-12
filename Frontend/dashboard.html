@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | AuraStay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="header-nav">
+    <a href="index.html" class="logo">
+      <span>✨</span> AuraStay
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="hotels.html">Hotels</a></li>
+      <li><a href="dashboard.html" class="active nav-btn">Admin Dashboard</a></li>
+    </ul>
+  </header>
+
+  <main class="container">
+    <div style="margin-bottom: 2rem;">
+      <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem;">Administration Dashboard</h1>
+      <p style="color: var(--text-muted);">Manage hotels, rooms, customers, bookings, and payments data.</p>
+    </div>
+
+    <div class="dashboard-layout">
+      <!-- Sidebar navigation -->
+      <aside class="sidebar">
+        <ul class="sidebar-menu">
+          <li class="sidebar-item">
+            <button id="menu-hotels" class="active" onclick="switchTab('hotels')">🏨 Manage Hotels</button>
+          </li>
+          <li class="sidebar-item">
+            <button id="menu-rooms" onclick="switchTab('rooms')">🔑 Manage Rooms</button>
+          </li>
+          <li class="sidebar-item">
+            <button id="menu-customers" onclick="switchTab('customers')">👥 Customers Directory</button>
+          </li>
+          <li class="sidebar-item">
+            <button id="menu-bookings" onclick="switchTab('bookings')">📅 Bookings Register</button>
+          </li>
+          <li class="sidebar-item">
+            <button id="menu-payments" onclick="switchTab('payments')">💳 Payments Ledger</button>
+          </li>
+        </ul>
+      </aside>
+
+      <!-- Main workspace content -->
+      <section class="dashboard-content" id="dashboard-workspace">
+        <!-- Tables and headers rendered dynamically by script.js -->
+        <div style="text-align: center; padding: 5rem; color: var(--text-muted);">
+          Initializing dashboard client...
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Universal CRUD Modal -->
+  <div class="modal" id="crud-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">Add New Item</h3>
+        <button onclick="closeModal()" style="border: none; background: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+      </div>
+      <form id="crud-form">
+        <div class="modal-body" id="modal-form-fields">
+          <!-- Populated dynamically based on schema -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modal-submit-btn">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>✨ AuraStay</h3>
+        <p>A premium hotel booking experience. Find, reserve, and stay in comfort anywhere in the world.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <a href="index.html">Home</a>
+        <a href="hotels.html">Browse Hotels</a>
+        <a href="dashboard.html">Admin Dashboard</a>
+      </div>
+      <div class="footer-section">
+        <h3>Support</h3>
+        <p>Email: info@aurastay.com</p>
+        <p>Phone: +1 (555) 019-2834</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 AuraStay. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Load hotels by default
+      switchTab('hotels');
+
+      // Bind CRUD Form Submit
+      document.getElementById('crud-form').addEventListener('submit', handleCrudSubmit);
+    });
+  </script>
+</body>
+</html>

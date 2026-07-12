@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Hotels | AuraStay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="header-nav">
+    <a href="index.html" class="logo">
+      <span>✨</span> AuraStay
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="hotels.html" class="active">Hotels</a></li>
+      <li><a href="dashboard.html" class="nav-btn">Admin Dashboard</a></li>
+    </ul>
+  </header>
+
+  <main class="container">
+    <div style="margin-bottom: 2rem;">
+      <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem;">Explore Stays</h1>
+      <p style="color: var(--text-muted);">Find the best properties and reserve your room today.</p>
+    </div>
+
+    <!-- Filters Section -->
+    <section class="card" style="padding: 1.5rem; margin-bottom: 2rem; border-radius: var(--radius-md);">
+      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 1rem; align-items: end;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filter-city">Search by City</label>
+          <input type="text" id="filter-city" class="form-control" placeholder="Enter city name (e.g. Bangalore)">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filter-rating">Minimum Rating</label>
+          <select id="filter-rating" class="form-control">
+            <option value="">All Ratings</option>
+            <option value="4.5">★ 4.5 & Above</option>
+            <option value="4.0">★ 4.0 & Above</option>
+            <option value="3.5">★ 3.5 & Above</option>
+            <option value="3.0">★ 3.0 & Above</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="search-hotel-name">Hotel Name</label>
+          <input type="text" id="search-hotel-name" class="form-control" placeholder="Search by name">
+        </div>
+        <button id="clear-filters-btn" class="btn btn-outline">Clear Filters</button>
+      </div>
+    </section>
+
+    <!-- Hotels Grid -->
+    <section>
+      <div id="hotels-grid" class="grid">
+        <div style="text-align: center; padding: 3rem; grid-column: 1 / -1; color: var(--text-muted);">
+          Loading hotels...
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>✨ AuraStay</h3>
+        <p>A premium hotel booking experience. Find, reserve, and stay in comfort anywhere in the world.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <a href="index.html">Home</a>
+        <a href="hotels.html">Browse Hotels</a>
+        <a href="dashboard.html">Admin Dashboard</a>
+      </div>
+      <div class="footer-section">
+        <h3>Support</h3>
+        <p>Email: info@aurastay.com</p>
+        <p>Phone: +1 (555) 019-2834</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 AuraStay. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="script.js"></script>
+  <script>
+    let allHotels = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Parse query params (e.g. ?city=Bangalore)
+      const urlParams = new URLSearchParams(window.location.search);
+      const cityParam = urlParams.get('city');
+      if (cityParam) {
+        document.getElementById('filter-city').value = cityParam;
+      }
+
+      fetchHotels();
+
+      // Set up filter change listeners
+      document.getElementById('filter-city').addEventListener('input', applyFilters);
+      document.getElementById('filter-rating').addEventListener('change', applyFilters);
+      document.getElementById('search-hotel-name').addEventListener('input', applyFilters);
+      document.getElementById('clear-filters-btn').addEventListener('click', () => {
+        document.getElementById('filter-city').value = '';
+        document.getElementById('filter-rating').value = '';
+        document.getElementById('search-hotel-name').value = '';
+        applyFilters();
+      });
+    });
+
+    async function fetchHotels() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/hotels/`);
+        if (!response.ok) throw new Error('Failed to fetch hotels');
+        allHotels = await response.json();
+        applyFilters();
+      } catch (err) {
+        document.getElementById('hotels-grid').innerHTML = `
+          <div style="text-align: center; padding: 3rem; grid-column: 1 / -1; color: var(--danger);">
+            Error loading hotels: ${err.message}. Please check your backend connection.
+          </div>
+        `;
+      }
+    }
+
+    function applyFilters() {
+      const cityQuery = document.getElementById('filter-city').value.toLowerCase().trim();
+      const ratingQuery = document.getElementById('filter-rating').value;
+      const nameQuery = document.getElementById('search-hotel-name').value.toLowerCase().trim();
+
+      const filtered = allHotels.filter(hotel => {
+        const matchesCity = !cityQuery || (hotel.city && hotel.city.toLowerCase().includes(cityQuery));
+        const matchesRating = !ratingQuery || (hotel.rating && hotel.rating >= parseFloat(ratingQuery));
+        const matchesName = !nameQuery || (hotel.hotel_name && hotel.hotel_name.toLowerCase().includes(nameQuery));
+        return matchesCity && matchesRating && matchesName;
+      });
+
+      renderHotels(filtered);
+    }
+
+    function renderHotels(hotels) {
+      const grid = document.getElementById('hotels-grid');
+      if (hotels.length === 0) {
+        grid.innerHTML = `
+          <div style="text-align: center; padding: 3rem; grid-column: 1 / -1; background: var(--card); border-radius: var(--radius-lg); border: 1px solid var(--border);">
+            <p style="font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text);">No hotels match your filters</p>
+            <p style="color: var(--text-muted);">Try adjustment or clearing your filter parameters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = hotels.map(hotel => `
+        <div class="card">
+          <div class="card-img-placeholder"></div>
+          <div class="card-body">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+              <h3 class="card-title">${escapeHTML(hotel.hotel_name)}</h3>
+              <span class="rating-badge">★ ${hotel.rating}</span>
+            </div>
+            <p class="card-meta">📍 ${escapeHTML(hotel.location)}, ${escapeHTML(hotel.city)}</p>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+              Contact: ${escapeHTML(hotel.contact)} | Email: ${escapeHTML(hotel.email)}
+            </p>
+            <button onclick="viewRooms('${escapeHTML(hotel.hotel_name)}')" class="btn btn-primary" style="width: 100%;">
+              View Available Rooms
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function viewRooms(hotelName) {
+      window.location.href = `rooms.html?hotel=${encodeURIComponent(hotelName)}`;
+    }
+  </script>
+</body>
+</html>

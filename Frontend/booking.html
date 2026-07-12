@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reserve Room | AuraStay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="header-nav">
+    <a href="index.html" class="logo">
+      <span>✨</span> AuraStay
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="hotels.html">Hotels</a></li>
+      <li><a href="dashboard.html" class="nav-btn">Admin Dashboard</a></li>
+    </ul>
+  </header>
+
+  <main class="container" style="max-width: 800px;">
+    <div style="margin-bottom: 2rem; text-align: center;">
+      <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem;">Complete Your Reservation</h1>
+      <p style="color: var(--text-muted);">Please review details and complete client details to secure your booking.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+      
+      <!-- Selected Room Summary -->
+      <div class="card" style="padding: 1.5rem;">
+        <h2 style="font-size: 1.3rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Selected Room</h2>
+        <div id="selected-room-info">
+          <p style="color: var(--text-muted);">No room selected. Please go back and select a room.</p>
+          <a href="hotels.html" class="btn btn-outline" style="margin-top: 1rem;">Browse Hotels</a>
+        </div>
+      </div>
+
+      <!-- Booking Form -->
+      <form id="booking-form" class="card" style="padding: 1.5rem; display: none;">
+        <h2 style="font-size: 1.3rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Reservation Details</h2>
+
+        <!-- Step 1: Customer Details -->
+        <div style="margin-bottom: 2rem;">
+          <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--primary);">1. Customer Details</h3>
+          
+          <div style="margin-bottom: 1rem;">
+            <label style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500;">
+              <input type="checkbox" id="is-new-customer" checked>
+              I am a new customer (Register now)
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="cust-email">Email Address</label>
+            <input type="email" id="cust-email" class="form-control" placeholder="enter email (e.g. rahul@gmail.com)" required>
+          </div>
+
+          <!-- Fields for registration -->
+          <div id="registration-fields">
+            <div class="form-group">
+              <label for="cust-name">Full Name</label>
+              <input type="text" id="cust-name" class="form-control" placeholder="Enter Full Name" required>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="cust-phone">Phone Number</label>
+                <input type="text" id="cust-phone" class="form-control" placeholder="Enter phone number" required>
+              </div>
+              <div class="form-group">
+                <label for="cust-city">City</label>
+                <input type="text" id="cust-city" class="form-control" placeholder="Enter city" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="cust-address">Address</label>
+              <textarea id="cust-address" class="form-control" rows="2" placeholder="Enter address" required></textarea>
+            </div>
+          </div>
+
+          <!-- Existing customer look up status feedback -->
+          <div id="lookup-status" style="display: none; padding: 0.75rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.9rem;"></div>
+        </div>
+
+        <!-- Step 2: Date selection -->
+        <div style="margin-bottom: 2rem;">
+          <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--primary);">2. Schedule & Rates</h3>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label for="book-check-in">Check-In Date</label>
+              <input type="date" id="book-check-in" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="book-check-out">Check-Out Date</label>
+              <input type="date" id="book-check-out" class="form-control" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Summary & Calculations -->
+        <div style="background-color: var(--background); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+          <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Pricing Summary</h3>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span id="price-calculation-text">₹0 x 0 Nights</span>
+            <span id="subtotal-amount">₹0</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 1.2rem; border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.75rem;">
+            <span>Total Amount</span>
+            <span id="total-amount-display" style="color: var(--primary);">₹0</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+          Confirm Booking & Proceed to Payment
+        </button>
+      </form>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>✨ AuraStay</h3>
+        <p>A premium hotel booking experience. Find, reserve, and stay in comfort anywhere in the world.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <a href="index.html">Home</a>
+        <a href="hotels.html">Browse Hotels</a>
+        <a href="dashboard.html">Admin Dashboard</a>
+      </div>
+      <div class="footer-section">
+        <h3>Support</h3>
+        <p>Email: info@aurastay.com</p>
+        <p>Phone: +1 (555) 019-2834</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 AuraStay. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="script.js"></script>
+  <script>
+    let selectedRoom = null;
+    let registeredCustomer = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const roomData = sessionStorage.getItem('selected_room');
+      if (roomData) {
+        selectedRoom = JSON.parse(roomData);
+        renderSelectedRoom();
+        initBookingForm();
+      }
+
+      // Checkbox changes registration visibility
+      const isNewCheckbox = document.getElementById('is-new-customer');
+      const regFields = document.getElementById('registration-fields');
+      isNewCheckbox.addEventListener('change', () => {
+        if (isNewCheckbox.checked) {
+          regFields.style.display = 'block';
+          setRegistrationRequired(true);
+        } else {
+          regFields.style.display = 'none';
+          setRegistrationRequired(false);
+          // Look up user if email is already filled
+          lookupUserByEmail();
+        }
+      });
+
+      // User email lookup when switching to existing customer
+      document.getElementById('cust-email').addEventListener('blur', () => {
+        if (!isNewCheckbox.checked) {
+          lookupUserByEmail();
+        }
+      });
+
+      // Date changes update price calculation
+      document.getElementById('book-check-in').addEventListener('change', calculatePrice);
+      document.getElementById('book-check-out').addEventListener('change', calculatePrice);
+
+      // Submit booking
+      document.getElementById('booking-form').addEventListener('submit', handleBookingSubmit);
+    });
+
+    function renderSelectedRoom() {
+      const container = document.getElementById('selected-room-info');
+      container.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.25rem;">Room ${selectedRoom.room_number} (${escapeHTML(selectedRoom.room_type)})</h3>
+            <p style="color: var(--text-muted);">🏨 ${escapeHTML(selectedRoom.hotel_name)}</p>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">Max Guests Capacity: ${selectedRoom.capacity}</p>
+          </div>
+          <div style="text-align: right;">
+            <span style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">₹${selectedRoom.price}</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">/ night</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function initBookingForm() {
+      const form = document.getElementById('booking-form');
+      form.style.display = 'block';
+
+      // Prefill dates from session storage if present
+      const ci = sessionStorage.getItem('check_in');
+      const co = sessionStorage.getItem('check_out');
+      
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dayAfter = new Date();
+      dayAfter.setDate(dayAfter.getDate() + 2);
+
+      document.getElementById('book-check-in').value = ci || tomorrow.toISOString().split('T')[0];
+      document.getElementById('book-check-out').value = co || dayAfter.toISOString().split('T')[0];
+
+      calculatePrice();
+    }
+
+    function setRegistrationRequired(required) {
+      document.getElementById('cust-name').required = required;
+      document.getElementById('cust-phone').required = required;
+      document.getElementById('cust-city').required = required;
+      document.getElementById('cust-address').required = required;
+    }
+
+    async function lookupUserByEmail() {
+      const email = document.getElementById('cust-email').value.trim();
+      const statusDiv = document.getElementById('lookup-status');
+      if (!email) return;
+
+      statusDiv.style.display = 'block';
+      statusDiv.className = 'badge badge-primary';
+      statusDiv.innerText = 'Searching customer...';
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/customers/`);
+        if (!res.ok) throw new Error();
+        const customers = await res.json();
+        
+        const customer = customers.find(c => c.email.toLowerCase() === email.toLowerCase());
+        if (customer) {
+          registeredCustomer = customer;
+          statusDiv.className = 'badge badge-success';
+          statusDiv.innerText = `✓ Customer found: ${customer.full_name}`;
+        } else {
+          registeredCustomer = null;
+          statusDiv.className = 'badge badge-danger';
+          statusDiv.innerText = '✗ Customer not registered. Check the "new customer" box to register.';
+        }
+      } catch (err) {
+        statusDiv.className = 'badge badge-danger';
+        statusDiv.innerText = 'Error checking customer directory.';
+      }
+    }
+
+    function calculatePrice() {
+      if (!selectedRoom) return;
+
+      const ciVal = document.getElementById('book-check-in').value;
+      const coVal = document.getElementById('book-check-out').value;
+      if (!ciVal || !coVal) return;
+
+      const checkIn = new Date(ciVal);
+      const checkOut = new Date(coVal);
+      
+      const timeDiff = checkOut.getTime() - checkIn.getTime();
+      const nights = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+      if (nights <= 0) {
+        document.getElementById('price-calculation-text').innerText = `Invalid dates (Check-out must be after check-in)`;
+        document.getElementById('subtotal-amount').innerText = `₹0`;
+        document.getElementById('total-amount-display').innerText = `₹0`;
+        return;
+      }
+
+      const total = selectedRoom.price * nights;
+
+      document.getElementById('price-calculation-text').innerText = `₹${selectedRoom.price} x ${nights} Night${nights > 1 ? 's' : ''}`;
+      document.getElementById('subtotal-amount').innerText = `₹${total}`;
+      document.getElementById('total-amount-display').innerText = `₹${total}`;
+
+      // Save calculation for submit handler
+      selectedRoom.nights = nights;
+      selectedRoom.total = total;
+    }
+
+    async function handleBookingSubmit(e) {
+      e.preventDefault();
+
+      const isNew = document.getElementById('is-new-customer').checked;
+      const email = document.getElementById('cust-email').value.trim();
+
+      const ciVal = document.getElementById('book-check-in').value;
+      const coVal = document.getElementById('book-check-out').value;
+      const checkIn = new Date(ciVal);
+      const checkOut = new Date(coVal);
+      const nights = Math.ceil((checkOut - checkIn) / (1000 * 3600 * 24));
+
+      if (nights <= 0) {
+        showToast('Check-out date must be after check-in date!', 'error');
+        return;
+      }
+
+      let customerName = "";
+
+      try {
+        if (isNew) {
+          // Register customer first
+          const customerId = Date.now(); // Generate numeric ID
+          customerName = document.getElementById('cust-name').value.trim();
+          
+          const regRes = await fetch(`${API_BASE_URL}/customers/add/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              customer_id: customerId,
+              full_name: customerName,
+              email: email,
+              phone: document.getElementById('cust-phone').value.trim(),
+              city: document.getElementById('cust-city').value.trim(),
+              address: document.getElementById('cust-address').value.trim()
+            })
+          });
+
+          if (!regRes.ok) {
+            const errData = await regRes.json();
+            throw new Error(errData.error || 'Failed to register customer');
+          }
+        } else {
+          // Verify customer looked up
+          if (!registeredCustomer) {
+            showToast('Please check customer email or select "Register now"', 'error');
+            return;
+          }
+          customerName = registeredCustomer.full_name;
+        }
+
+        // Create Booking
+        const bookingId = Math.floor(100000 + Math.random() * 900000); // 6-digit random booking number
+        const totalAmount = selectedRoom.price * nights;
+
+        const bookingRes = await fetch(`${API_BASE_URL}/bookings/add/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            booking_id: bookingId,
+            customer_name: customerName,
+            hotel_name: selectedRoom.hotel_name,
+            room_number: selectedRoom.room_number,
+            check_in: ciVal,
+            check_out: coVal,
+            total_amount: totalAmount,
+            booking_status: 'Pending' // Initial status before payment
+          })
+        });
+
+        if (!bookingRes.ok) {
+          const errData = await bookingRes.json();
+          throw new Error(errData.error || 'Failed to create booking');
+        }
+
+        const bookingData = await bookingRes.json();
+        
+        // Save booking data to session storage to pass to payment page
+        sessionStorage.setItem('pending_booking', JSON.stringify(bookingData.booking));
+        showToast('Booking initiated successfully! Redirecting to payment...', 'success');
+        
+        setTimeout(() => {
+          window.location.href = 'payment.html';
+        }, 1500);
+
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

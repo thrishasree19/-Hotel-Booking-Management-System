@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Available Rooms | AuraStay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="header-nav">
+    <a href="index.html" class="logo">
+      <span>✨</span> AuraStay
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="hotels.html">Hotels</a></li>
+      <li><a href="dashboard.html" class="nav-btn">Admin Dashboard</a></li>
+    </ul>
+  </header>
+
+  <main class="container">
+    <div style="margin-bottom: 2rem;">
+      <h1 id="rooms-title" style="font-size: 2.2rem; margin-bottom: 0.5rem;">Rooms Selection</h1>
+      <p style="color: var(--text-muted);">Choose your desired category and verify room specifications.</p>
+    </div>
+
+    <!-- Filters Section -->
+    <section class="card" style="padding: 1.5rem; margin-bottom: 2rem; border-radius: var(--radius-md);">
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 1rem; align-items: end;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filter-room-type">Room Type</label>
+          <select id="filter-room-type" class="form-control">
+            <option value="">All Types</option>
+            <option value="Deluxe">Deluxe</option>
+            <option value="Suite">Suite</option>
+            <option value="Standard">Standard</option>
+            <option value="Super Deluxe">Super Deluxe</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filter-max-price">Max Price per Night</label>
+          <input type="number" id="filter-max-price" class="form-control" placeholder="E.g., 5000">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filter-capacity">Capacity (Guests)</label>
+          <select id="filter-capacity" class="form-control">
+            <option value="">Any Capacity</option>
+            <option value="1">1 Guest</option>
+            <option value="2">2 Guests</option>
+            <option value="3">3 Guests</option>
+            <option value="4">4+ Guests</option>
+          </select>
+        </div>
+        <button id="clear-room-filters-btn" class="btn btn-outline">Clear</button>
+      </div>
+    </section>
+
+    <!-- Rooms Grid -->
+    <section>
+      <div id="rooms-grid" class="grid">
+        <div style="text-align: center; padding: 3rem; grid-column: 1 / -1; color: var(--text-muted);">
+          Loading rooms...
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>✨ AuraStay</h3>
+        <p>A premium hotel booking experience. Find, reserve, and stay in comfort anywhere in the world.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <a href="index.html">Home</a>
+        <a href="hotels.html">Browse Hotels</a>
+        <a href="dashboard.html">Admin Dashboard</a>
+      </div>
+      <div class="footer-section">
+        <h3>Support</h3>
+        <p>Email: info@aurastay.com</p>
+        <p>Phone: +1 (555) 019-2834</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 AuraStay. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="script.js"></script>
+  <script>
+    let allRooms = [];
+    let selectedHotel = '';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      selectedHotel = urlParams.get('hotel');
+      
+      if (selectedHotel) {
+        document.getElementById('rooms-title').innerText = `Rooms at ${selectedHotel}`;
+      } else {
+        document.getElementById('rooms-title').innerText = `All Available Rooms`;
+      }
+
+      fetchRooms();
+
+      // Filters listeners
+      document.getElementById('filter-room-type').addEventListener('change', applyRoomFilters);
+      document.getElementById('filter-max-price').addEventListener('input', applyRoomFilters);
+      document.getElementById('filter-capacity').addEventListener('change', applyRoomFilters);
+      document.getElementById('clear-room-filters-btn').addEventListener('click', () => {
+        document.getElementById('filter-room-type').value = '';
+        document.getElementById('filter-max-price').value = '';
+        document.getElementById('filter-capacity').value = '';
+        applyRoomFilters();
+      });
+    });
+
+    async function fetchRooms() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/rooms/`);
+        if (!response.ok) throw new Error('Failed to fetch rooms');
+        const rooms = await response.json();
+        
+        // Filter by hotel if selected
+        if (selectedHotel) {
+          allRooms = rooms.filter(room => room.hotel_name.toLowerCase() === selectedHotel.toLowerCase());
+        } else {
+          allRooms = rooms;
+        }
+
+        applyRoomFilters();
+      } catch (err) {
+        document.getElementById('rooms-grid').innerHTML = `
+          <div style="text-align: center; padding: 3rem; grid-column: 1 / -1; color: var(--danger);">
+            Error loading rooms: ${err.message}. Please check your backend connection.
+          </div>
+        `;
+      }
+    }
+
+    function applyRoomFilters() {
+      const typeQuery = document.getElementById('filter-room-type').value;
+      const priceQuery = document.getElementById('filter-max-price').value;
+      const capacityQuery = document.getElementById('filter-capacity').value;
+
+      const filtered = allRooms.filter(room => {
+        const matchesType = !typeQuery || room.room_type === typeQuery;
+        const matchesPrice = !priceQuery || room.price <= parseFloat(priceQuery);
+        
+        let matchesCapacity = true;
+        if (capacityQuery) {
+          if (capacityQuery === '4') {
+            matchesCapacity = room.capacity >= 4;
+          } else {
+            matchesCapacity = room.capacity === parseInt(capacityQuery);
+          }
+        }
+
+        // We only want to show rooms that are "Available"
+        const matchesStatus = room.status === 'Available';
+
+        return matchesType && matchesPrice && matchesCapacity && matchesStatus;
+      });
+
+      renderRooms(filtered);
+    }
+
+    function renderRooms(rooms) {
+      const grid = document.getElementById('rooms-grid');
+      if (rooms.length === 0) {
+        grid.innerHTML = `
+          <div style="text-align: center; padding: 3rem; grid-column: 1 / -1; background: var(--card); border-radius: var(--radius-lg); border: 1px solid var(--border);">
+            <p style="font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text);">No Rooms Available</p>
+            <p style="color: var(--text-muted);">Adjust filters or check back later.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = rooms.map(room => `
+        <div class="card">
+          <div class="card-img-placeholder room"></div>
+          <div class="card-body">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+              <h3 class="card-title">Room ${room.room_number}</h3>
+              <span class="badge badge-success">${escapeHTML(room.status)}</span>
+            </div>
+            <p class="card-meta">🏨 ${escapeHTML(room.hotel_name)}</p>
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+              <span>🛏️ ${escapeHTML(room.room_type)}</span>
+              <span>👥 Capacity: ${room.capacity}</span>
+            </div>
+            <div class="card-footer">
+              <div>
+                <span style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">₹${room.price}</span>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">/ night</span>
+              </div>
+              <button onclick="bookRoom(${JSON.stringify(room).replace(/"/g, '&quot;')})" class="btn btn-primary btn-sm">
+                Book Room
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function bookRoom(room) {
+      // Save selected room detail to session storage
+      sessionStorage.setItem('selected_room', JSON.stringify(room));
+      window.location.href = 'booking.html';
+    }
+  </script>
+</body>
+</html>
